@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المحاكاة - محاكي التقاط الكربون DAC</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f4f7f6; margin: 0; color: #222; }
+    header { background: #1b4332; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 18px; }
+    .user-bar { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+    .user-bar a { color: #d8f3dc; text-decoration: none; border: 1px solid #95d5b2; padding: 5px 10px; border-radius: 5px; }
+    .container { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
+    .msg { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; background: #e9f5ec; color: #1b4332; border: 1px solid #b7e4c7; }
+    .grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+    @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+    .card h2 { margin-top: 0; font-size: 17px; color: #1b4332; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+    .eq-box { background: #f0f7f4; padding: 10px 12px; border-radius: 6px; font-size: 14px; text-align: center; margin-bottom: 14px; direction: ltr; font-weight: bold; color: #1b4332; }
+    label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: bold; }
+    input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+    button { width: 100%; margin-top: 16px; padding: 10px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #1b4332; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #f8faf9; border: 1px solid #e2ece6; border-radius: 8px; padding: 12px; }
+    .stat .val { font-size: 18px; font-weight: bold; color: #1b4332; margin-top: 4px; }
+    .stat .lbl { font-size: 12px; color: #555; }
+    .plot-wrap { text-align: center; margin-top: 10px; }
+    .plot-wrap img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid #eee; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: center; }
+    th { background: #f0f7f4; color: #1b4332; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>محاكي التقاط الكربون المباشر من الهواء (DAC - Ca(OH)₂)</h1>
+    <div class="user-bar">
+      <span>المستخدم: <strong>{{ username }}</strong></span>
+      <a href="{{ url_for('logout') }}">تسجيل الخروج</a>
+    </div>
+  </header>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid">
+      <div class="card">
+        <h2>مدخلات المحاكاة</h2>
+        <div class="eq-box">Ca(OH)₂ + CO₂ → CaCO₃ + H₂O</div>
+        <form method="post">
+          <label for="caoh2_mass_g">كتلة Ca(OH)₂ المتاحة (جرام)</label>
+          <input id="caoh2_mass_g" name="caoh2_mass_g" type="number" step="any" value="{{ inputs.caoh2_mass_g }}" required />
+
+          <label for="air_flow_m3_hr">معدل تدفق الهواء (م³ / ساعة)</label>
+          <input id="air_flow_m3_hr" name="air_flow_m3_hr" type="number" step="any" value="{{ inputs.air_flow_m3_hr }}" required />
+
+          <label for="co2_ppm">تركيز CO₂ في الهواء (ppm)</label>
+          <input id="co2_ppm" name="co2_ppm" type="number" step="any" value="{{ inputs.co2_ppm }}" required />
+
+          <label for="efficiency_pct">كفاءة الالتقاط (%)</label>
+          <input id="efficiency_pct" name="efficiency_pct" type="number" step="any" min="0.1" max="100" value="{{ inputs.efficiency_pct }}" required />
+
+          <label for="hours">زمن التشغيل (ساعات)</label>
+          <input id="hours" name="hours" type="number" step="any" value="{{ inputs.hours }}" required />
+
+          <button type="submit">تشغيل المحاكاة وحفظ النتيجة</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>النتائج والرسم البياني</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="lbl">CO₂ الملتقط (جرام)</div>
+            <div class="val">{{ results.co2_captured_g }} g</div>
+          </div>
+          <div class="stat">
+            <div class="lbl">CaCO₃ المتكون (جرام)</div>
+            <div class="val">{{ results.caco3_formed_g }} g</div>
+          </div>
+          <div class="stat">
+            <div class="lbl">Ca(OH)₂ المستهلك (جرام)</div>
+            <div class="val">{{ results.caoh2_used_g }} g</div>
+          </div>
+          <div class="stat">
+            <div class="lbl">نسبة استهلاك Ca(OH)₂</div>
+            <div class="val">{{ results.conversion_pct }}%</div>
+          </div>
+        </div>
+        <p style="font-size: 13px; margin: 6px 0 12px;">
+          <strong>العامل المحدد للتفاعل:</strong> {{ results.limiting_factor }}
+        </p>
+
+        <div class="plot-wrap">
+          <img src="data:image/png;base64,{{ results.plot_base64 }}" alt="DAC Simulation Plot" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+      <h2>سجل آخر 10 محاكاات</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت (UTC)</th>
+              <th>كتلة Ca(OH)₂ (g)</th>
+              <th>تدفق الهواء (m³/h)</th>
+              <th>CO₂ (ppm)</th>
+              <th>المدة (h)</th>
+              <th>CO₂ الملتقط (g)</th>
+              <th>CaCO₃ المتكون (g)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in history %}
+            <tr>
+              <td>{{ row.created_at }}</td>
+              <td>{{ row.caoh2_mass_g }}</td>
+              <td>{{ row.air_flow_m3_hr }}</td>
+              <td>{{ row.co2_ppm }}</td>
+              <td>{{ row.hours }}</td>
+              <td>{{ row.co2_captured_g }}</td>
+              <td>{{ row.caco3_formed_g }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7">لا توجد محاكاات محفوظة بعد.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
