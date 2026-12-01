@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول - محاكي التقاط الكربون DAC</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f4f7f6; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); width: 100%; max-width: 380px; }
+    h2 { margin-top: 0; color: #1b4332; font-size: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: bold; color: #333; font-size: 14px; }
+    input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+    button { width: 100%; margin-top: 18px; padding: 11px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #1b4332; }
+    .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; background: #eef6f0; color: #1b4332; }
+    .link { margin-top: 14px; text-align: center; font-size: 14px; }
+    a { color: #2d6a4f; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>تسجيل الدخول</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="post">
+      <label for="username">اسم المستخدم</label>
+      <input id="username" name="username" type="text" required />
+      <label for="password">كلمة المرور</label>
+      <input id="password" name="password" type="password" required />
+      <button type="submit">دخول</button>
+    </form>
+    <div class="link">ليس لديكِ حساب؟ <a href="{{ url_for('register') }}">إنشاء حساب جديد</a></div>
+  </div>
+</body>
+</html>
