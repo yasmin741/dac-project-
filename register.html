@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء حساب - محاكي التقاط الكربون DAC</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f4f7f6; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); width: 100%; max-width: 380px; }
+    h2 { margin-top: 0; color: #1b4332; font-size: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: bold; color: #333; font-size: 14px; }
+    input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+    button { width: 100%; margin-top: 18px; padding: 11px; background: #2d6a4f; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #1b4332; }
+    .msg { padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; background: #fdf2f2; color: #9b1c1c; }
+    .link { margin-top: 14px; text-align: center; font-size: 14px; }
+    a { color: #2d6a4f; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>إنشاء حساب جديد</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="post">
+      <label for="username">اسم المستخدم (3 أحرف على الأقل)</label>
+      <input id="username" name="username" type="text" required minlength="3" />
+      <label for="password">كلمة المرور (4 أحرف على الأقل)</label>
+      <input id="password" name="password" type="password" required minlength="4" />
+      <button type="submit">إنشاء الحساب</button>
+    </form>
+    <div class="link">لديكِ حساب بالفعل؟ <a href="{{ url_for('login') }}">تسجيل الدخول</a></div>
+  </div>
+</body>
+</html>
